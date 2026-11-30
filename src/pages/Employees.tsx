@@ -897,7 +897,7 @@ export const Employees: React.FC = () => {
           const roleLabel = selectedRole ? selectedRole.replace(/_/g, ' ').toUpperCase() : (designation || 'Staff');
           const portalUrl = `${window.location.origin}/login`;
           
-          const welcomeMsg = `🏢 *Welcome to Opal Properties!*\n\nDear ${firstName} ${lastName || ''},\nWelcome to the team! Your employee CRM account has been created successfully.\n\n🆔 *Employee ID:* ${employeeIdVal}\n💼 *Role / Designation:* ${designation} (${roleLabel})\n\n🔑 *Login Credentials:*\n• Username / Email: ${createdCredentials.email}\n• Temporary Password: ${createdCredentials.password}\n🌐 *CRM Portal:* ${portalUrl}\n\nPlease log in and update your password on your first sign-in. If you need any assistance, reach out to your administrator.`;
+          const welcomeMsg = `🏢 *Welcome to BrokerDeck!*\n\nDear ${firstName} ${lastName || ''},\nWelcome to the team! Your employee CRM account has been created successfully.\n\n🆔 *Employee ID:* ${employeeIdVal}\n💼 *Role / Designation:* ${designation} (${roleLabel})\n\n🔑 *Login Credentials:*\n• Username / Email: ${createdCredentials.email}\n• Temporary Password: ${createdCredentials.password}\n🌐 *CRM Portal:* ${portalUrl}\n\nPlease log in and update your password on your first sign-in. If you need any assistance, reach out to your administrator.`;
 
           // Welcome goes out through the official Cloud API as an approved
           // Meta template (partner_welcome). The login credentials can't be a
@@ -907,11 +907,11 @@ export const Employees: React.FC = () => {
           const { error: waErr } = await supabase.from('whatsapp_outbox').insert([
             {
               to_phone: waPhone,
-              message: `Dear ${firstName} ${lastName || ''}, welcome to Opal Properties! Your reference ID is ${employeeIdVal}.`,
+              message: `Dear ${firstName} ${lastName || ''}, welcome to BrokerDeck! Your reference ID is ${employeeIdVal}.`,
               status: 'queued',
               created_by: user?.id || null,
               template_name: 'partner_welcome',
-              template_params: [`${firstName} ${lastName || ''}`.trim(), 'Opal Properties', String(employeeIdVal)],
+              template_params: [`${firstName} ${lastName || ''}`.trim(), 'BrokerDeck', String(employeeIdVal)],
             },
             { to_phone: waPhone, message: welcomeMsg, status: 'queued', created_by: user?.id || null },
           ]);

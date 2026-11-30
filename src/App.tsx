@@ -27,6 +27,11 @@ import { Expenses } from './pages/Expenses';
 import { BulkUploads } from './pages/BulkUploads';
 import { WhatsAppMessages } from './pages/WhatsAppMessages';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
+import { PowerDialer } from './pages/PowerDialer';
+import { BrokerageDesk } from './pages/BrokerageDesk';
+import { LeadCapture } from './pages/LeadCapture';
+import { StartHere } from './pages/StartHere';
+import { Toolkit } from './pages/Toolkit';
 import { canAccessBulkUploadPage } from './utils/permissions';
 
 function App() {
@@ -143,6 +148,13 @@ function App() {
               path="whatsapp-messages"
               element={<ProtectedRoute allowedRoles={['super_admin']}><WhatsAppMessages /></ProtectedRoute>}
             />
+
+            {/* Channel-partner firm modules */}
+            <Route path="start-here" element={<StartHere />} />
+            <Route path="toolkit" element={<Toolkit />} />
+            <Route path="dialer" element={<ProtectedRoute excludedRoles={['channel_partner', 'crm']}><PowerDialer /></ProtectedRoute>} />
+            <Route path="brokerage" element={<ProtectedRoute allowedRoles={['super_admin', 'project_admin', 'site_head', 'crm']}><BrokerageDesk /></ProtectedRoute>} />
+            <Route path="lead-capture" element={<ProtectedRoute allowedRoles={['super_admin', 'project_admin', 'site_head', 'marketing_head']}><LeadCapture /></ProtectedRoute>} />
 
             {/* Catch-all redirected back to dashboard */}
             <Route path="*" element={<Navigate to="/" replace />} />

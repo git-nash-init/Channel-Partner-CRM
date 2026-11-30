@@ -1,6 +1,6 @@
 import React from 'react';
 
-const COMPANY = 'Opal Properties (Swabhav Properties)';
+const COMPANY = 'BrokerDeck';
 const CONTACT_EMAIL = 'sales@swabhavproperties.com';
 const LAST_UPDATED = '19 September 2026';
 

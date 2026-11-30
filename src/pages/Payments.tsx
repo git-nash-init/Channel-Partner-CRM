@@ -2273,9 +2273,9 @@ export const Payments: React.FC = () => {
                   <div className="border border-slate-300 p-6 rounded-2xl space-y-6">
                     <div className="flex justify-between items-start border-b border-slate-200 pb-4">
                       <div className="flex items-center gap-2.5">
-                        <img src="/logo-icon.png" alt="Opal Properties" className="h-8 w-8 object-contain" />
+                        
                         <div>
-                          <h3 className="text-xl font-bold text-slate-955 uppercase tracking-wide">Opal Properties</h3>
+                          <h3 className="text-xl font-bold text-slate-955 uppercase tracking-wide">BrokerDeck</h3>
                           <p className="text-xxs text-slate-500 font-semibold uppercase mt-0.5">Real Estate Operations Client Receipt</p>
                         </div>
                       </div>

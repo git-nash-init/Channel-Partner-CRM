@@ -723,7 +723,7 @@ export const ChannelPartners: React.FC = () => {
       if (waTarget) {
         const waPhone = toWaPhone(waTarget);
         const portalUrl = `${window.location.origin}/login`;
-        let welcomeMsg = `🎉 *Welcome to Opal Properties Channel Partner Network!*\n\nDear ${req.partner_name},\nYour Channel Partner registration request has been approved!\n\n📋 *Partner Code:* ${generatedCode}\n👤 *Role:* Channel Partner`;
+        let welcomeMsg = `🎉 *Welcome to BrokerDeck Associate Partner Network!*\n\nDear ${req.partner_name},\nYour Channel Partner registration request has been approved!\n\n📋 *Partner Code:* ${generatedCode}\n👤 *Role:* Channel Partner`;
         welcomeMsg += `\n\n🔑 *Portal Login Credentials:*\n• Email: ${targetEmail}\n• Temporary Password: ${generatedPassword}\n🌐 *Login Portal:* ${portalUrl}\n\nPlease log in and update your password upon your first access.`;
         // Welcome goes out through the official Cloud API as an approved
         // Meta template (partner_welcome). The login credentials themselves
@@ -733,11 +733,11 @@ export const ChannelPartners: React.FC = () => {
         await supabase.from('whatsapp_outbox').insert([
           {
             to_phone: waPhone,
-            message: `Dear ${req.partner_name}, welcome to Opal Properties! Your reference ID is ${generatedCode}.`,
+            message: `Dear ${req.partner_name}, welcome to BrokerDeck! Your reference ID is ${generatedCode}.`,
             status: 'queued',
             created_by: user?.id || null,
             template_name: 'partner_welcome',
-            template_params: [req.partner_name, 'Opal Properties', generatedCode],
+            template_params: [req.partner_name, 'BrokerDeck', generatedCode],
           },
           { to_phone: waPhone, message: welcomeMsg, status: 'queued', created_by: user?.id || null },
         ]);

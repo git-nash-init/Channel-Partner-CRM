@@ -37,8 +37,16 @@ import {
   MessageSquare,
   Pin,
   PinOff,
-  Trash2
+  Trash2,
+  Compass,
+  PhoneForwarded,
+  Zap,
+  IndianRupee,
+  Wrench,
+  LifeBuoy
 } from 'lucide-react';
+import { BRAND, BrandMark } from '../config/brand';
+import { GuideDrawer } from '../components/GuideDrawer';
 
 export const AppLayout: React.FC = () => {
   const { user, profile, role, logout } = useAuth();
@@ -52,6 +60,7 @@ export const AppLayout: React.FC = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const { notifications, unreadCount, markAsRead, markAllAsRead, deleteNotification, justArrived, dismissJustArrived } = useNotifications();
   const { pinnedPaths, togglePin } = useSidebarPins();
 
@@ -94,49 +103,34 @@ export const AppLayout: React.FC = () => {
   // referral fee/payout visibility) -- everything else business-data-shaped
   // is hidden from it, same treatment channel_partner already gets above.
   // Bookings and Payments themselves are deliberately left open below.
+  // Sections give the menu the shape of a brokerage's day: work the pipeline,
+  // close and collect, look after the network, run the team.
   const navigationItems = [
-    { name: 'Dashboard', path: '/', icon: LayoutDashboard },
-    { name: 'Leads', path: '/leads', icon: UserCheck, hiddenForRoles: ['crm'] },
-    { name: 'Bulk Uploads', path: '/bulk-uploads', icon: FileSpreadsheet, isVisible: canAccessBulkUploadPage },
-    { name: 'Follow-ups', path: '/follow-ups', icon: PhoneCall, hiddenForRoles: ['channel_partner', 'crm'] },
-    // Channel partners now log their own Walk-in Visits here -- SiteVisits.tsx
-    // hides the formal scheduled Site Visits directory for that role.
-    { name: 'Pre Tagging', path: '/site-visits', icon: MapPin, hiddenForRoles: ['crm'] },
-    { name: 'Projects', path: '/projects', icon: Building2, hiddenForRoles: ['channel_partner', 'crm'] },
-    { name: 'Inventory', path: '/inventory', icon: Home, hiddenForRoles: ['channel_partner', 'crm'] },
-    { name: 'Bookings', path: '/bookings', icon: CalendarCheck },
-    // Presales gets no access to Payments at all, per the client -- not
-    // just the create button.
-    // Receptionist also excluded per the client -- receptionist should not
-    // have access to Payments, CP Outreach, or Marketing at all.
-    { name: 'Payments', path: '/payments', icon: CreditCard, hiddenForRoles: ['presales', 'receptionist'] },
-    // crm only ever sees referral fee/payout data inside Payments, not the
-    // full Channel Partners directory (CP profiles, KYC, referral fee rate
-    // setup) -- per the client's explicit "payout data only" scoping.
-    { name: 'Channel Partners', path: '/channel-partners', icon: Users, hiddenForRoles: ['channel_partner', 'crm'] },
-    // Closing Manager, Presales, and Receptionist excluded per the client --
-    // CP Outreach is a sourcing-side activity (logging field meetings with
-    // Channel Partners), not part of any of these roles' workflows.
-    { name: 'CP Outreach', path: '/cp-outreach', icon: Handshake, hiddenForRoles: ['channel_partner', 'closing_manager', 'presales', 'receptionist', 'crm'] },
-    { name: 'Marketing', path: '/marketing', icon: Megaphone, hiddenForRoles: ['channel_partner', 'receptionist', 'crm'] },
-    { name: 'Employees', path: '/employees', icon: Briefcase, allowedRoles: ['super_admin'] },
-    { name: 'Attendance', path: '/attendance', icon: ClipboardCheck, hiddenForRoles: ['channel_partner'] },
-    { name: 'Targets', path: '/targets', icon: Target, hiddenForRoles: ['channel_partner'] },
-    { name: 'Reports', path: '/reports', icon: BarChart3 },
-    { name: 'Expenses', path: '/expenses', icon: Wallet, allowedRoles: ['super_admin'] },
-    // Every WhatsApp message sent from the CRM, across every user/module --
-    // super_admin only, per the client's explicit request.
-    { name: 'WhatsApp Messages', path: '/whatsapp-messages', icon: MessageSquare, allowedRoles: ['super_admin'] },
-    // Open to every role -- everyone needs somewhere to change their own
-    // password, even channel_partner (otherwise excluded from most of the
-    // app). The WhatsApp panel inside Settings.tsx is separately gated.
-    { name: 'Settings', path: '/settings', icon: Settings },
-  ].filter(item => {
-    if (item.name === 'Expenses' && profile?.email === 'anilhiwale17@gmail.com') {
-      return false;
-    }
-    return true;
-  });
+    { group: 'Today', name: 'Command Deck', path: '/', icon: LayoutDashboard },
+    { group: 'Today', name: 'Start Here', path: '/start-here', icon: Compass },
+    { group: 'Pipeline', name: 'Buyer Leads', path: '/leads', icon: UserCheck, hiddenForRoles: ['crm'] },
+    { group: 'Pipeline', name: 'Power Dialer', path: '/dialer', icon: PhoneForwarded, hiddenForRoles: ['channel_partner', 'crm'] },
+    { group: 'Pipeline', name: 'Callbacks', path: '/follow-ups', icon: PhoneCall, hiddenForRoles: ['channel_partner', 'crm'] },
+    { group: 'Pipeline', name: 'Visits & Tagging', path: '/site-visits', icon: MapPin, hiddenForRoles: ['crm'] },
+    { group: 'Pipeline', name: 'Lead Imports', path: '/bulk-uploads', icon: FileSpreadsheet, isVisible: canAccessBulkUploadPage },
+    { group: 'Pipeline', name: 'Lead Capture', path: '/lead-capture', icon: Zap, allowedRoles: ['super_admin', 'project_admin', 'site_head', 'marketing_head'] },
+    { group: 'Deals & Money', name: 'Deals', path: '/bookings', icon: CalendarCheck },
+    { group: 'Deals & Money', name: 'Brokerage Desk', path: '/brokerage', icon: IndianRupee, allowedRoles: ['super_admin', 'project_admin', 'site_head', 'crm'] },
+    { group: 'Deals & Money', name: 'Buyer Collections', path: '/payments', icon: CreditCard, hiddenForRoles: ['presales', 'receptionist'] },
+    { group: 'Deals & Money', name: 'My Expenses', path: '/expenses', icon: Wallet, allowedRoles: ['super_admin'] },
+    { group: 'Supply', name: 'Developer Projects', path: '/projects', icon: Building2, hiddenForRoles: ['channel_partner', 'crm'] },
+    { group: 'Supply', name: 'Unit Availability', path: '/inventory', icon: Home, hiddenForRoles: ['channel_partner', 'crm'] },
+    { group: 'Network', name: 'Associate Partners', path: '/channel-partners', icon: Users, hiddenForRoles: ['channel_partner', 'crm'] },
+    { group: 'Network', name: 'Partner Meets', path: '/cp-outreach', icon: Handshake, hiddenForRoles: ['channel_partner', 'closing_manager', 'presales', 'receptionist', 'crm'] },
+    { group: 'Network', name: 'Campaigns', path: '/marketing', icon: Megaphone, hiddenForRoles: ['channel_partner', 'receptionist', 'crm'] },
+    { group: 'Network', name: 'WhatsApp Log', path: '/whatsapp-messages', icon: MessageSquare, allowedRoles: ['super_admin'] },
+    { group: 'Team', name: 'Punch In / Out', path: '/attendance', icon: ClipboardCheck, hiddenForRoles: ['channel_partner'] },
+    { group: 'Team', name: 'Goals', path: '/targets', icon: Target, hiddenForRoles: ['channel_partner'] },
+    { group: 'Team', name: 'Team', path: '/employees', icon: Briefcase, allowedRoles: ['super_admin'] },
+    { group: 'Team', name: 'Insights', path: '/reports', icon: BarChart3 },
+    { group: 'More', name: 'Toolkit', path: '/toolkit', icon: Wrench },
+    { group: 'More', name: 'Preferences', path: '/settings', icon: Settings },
+  ];
 
   const handleLogout = async () => {
     const { error } = await logout();
@@ -147,7 +141,7 @@ export const AppLayout: React.FC = () => {
 
   const getPageTitle = () => {
     const currentItem = navigationItems.find(item => item.path === location.pathname);
-    return currentItem ? currentItem.name : 'Real Estate CRM';
+    return currentItem ? currentItem.name : BRAND.name;
   };
 
   // Convert role slug to a clean title case label (e.g. super_admin -> Super Admin)
@@ -160,7 +154,7 @@ export const AppLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-800 font-sans">
+    <div className="min-h-screen flex text-slate-800 font-sans">
       {/* Backdrop behind the mobile drawer -- tapping it closes the menu.
           Only ever rendered below md, and only while the drawer is open. */}
       {mobileSidebarOpen && (
@@ -175,31 +169,31 @@ export const AppLayout: React.FC = () => {
           default, slid in from the left over the content when opened from
           the header's hamburger button. */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-30 flex flex-col w-64 bg-slate-900 text-slate-300 border-r border-slate-800 transition-transform duration-300 md:z-20 md:transition-all ${
+        className={`fixed top-0 bottom-0 left-0 z-30 flex flex-col w-64 glass-dark glass-blur text-slate-200 md:m-3 md:rounded-3xl transition-transform duration-300 md:z-20 md:transition-all ${
           mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } md:translate-x-0 ${sidebarOpen ? 'md:w-64' : 'md:w-20'}`}
       >
         {/* Sidebar Header */}
-        <div className="h-16 flex items-center justify-between px-4 bg-slate-950 border-b border-slate-800">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-white/10">
           <div className="flex items-center space-x-3 overflow-hidden">
-            <img src="/logo-icon.png" alt="Opal Properties" className="h-8 w-8 flex-shrink-0 object-contain" />
+            <BrandMark className="h-9 w-9 flex-shrink-0" />
             {(sidebarOpen || mobileSidebarOpen) && (
-              <span className="font-bold text-lg text-white tracking-wider truncate md:inline">
-                Opal Properties
+              <span className="font-display font-bold text-lg text-white tracking-tight truncate md:inline">
+                {BRAND.name}
               </span>
             )}
           </div>
           {/* Mobile close button */}
           <button
             onClick={() => setMobileSidebarOpen(false)}
-            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none transition-colors md:hidden"
+            className="p-1 rounded-md text-slate-300 hover:text-white hover:bg-white/10 focus:outline-none transition-colors md:hidden"
           >
             <X className="h-5 w-5" />
           </button>
           {/* Desktop collapse toggle */}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="hidden md:block p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none transition-colors"
+            className="hidden md:block p-1 rounded-md text-slate-300 hover:text-white hover:bg-white/10 focus:outline-none transition-colors"
           >
             {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -230,15 +224,14 @@ export const AppLayout: React.FC = () => {
                   <NavLink
                     to={item.path}
                     onClick={() => setMobileSidebarOpen(false)}
-                    className={`flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group ${
-                      isActive
-                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-900/20'
-                        : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                    data-tour={`nav-${item.path}`}
+                    className={`nav-link flex items-center space-x-3 px-3 py-2 rounded-xl text-sm font-medium group ${
+                      isActive ? 'nav-link-active' : 'text-slate-300 hover:text-white'
                     }`}
                   >
                     <Icon
                       className={`h-5 w-5 flex-shrink-0 transition-colors ${
-                        isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
+                        isActive ? 'text-cyan-200' : 'text-slate-400 group-hover:text-white'
                       }`}
                     />
                     {expanded && <span className="truncate flex-1">{item.name}</span>}
@@ -261,7 +254,7 @@ export const AppLayout: React.FC = () => {
             return (
               <>
                 {pinnedItems.length > 0 && (
-                  <div className="mb-3 pb-3 border-b border-slate-800 space-y-1">
+                  <div className="mb-3 pb-3 border-b border-white/10 space-y-1">
                     {expanded && (
                       <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Pinned</p>
                     )}
@@ -269,7 +262,14 @@ export const AppLayout: React.FC = () => {
                   </div>
                 )}
                 <div className="space-y-1">
-                  {visibleItems.map((item) => renderItem(item, false))}
+                  {visibleItems.map((item, i) => (
+                    <React.Fragment key={item.path}>
+                      {expanded && (i === 0 || visibleItems[i - 1].group !== item.group) && (
+                        <p className="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-cyan-200/60">{item.group}</p>
+                      )}
+                      {renderItem(item, false)}
+                    </React.Fragment>
+                  ))}
                 </div>
               </>
             );
@@ -277,7 +277,7 @@ export const AppLayout: React.FC = () => {
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-950/50">
+        <div className="p-3 border-t border-white/10">
           <button
             onClick={handleLogout}
             className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-rose-950/30 hover:text-rose-400 transition-colors focus:outline-none"
@@ -293,7 +293,7 @@ export const AppLayout: React.FC = () => {
           collapsible left padding at md+. */}
       <div
         className={`flex-1 flex flex-col min-h-screen transition-all duration-300 pl-0 ${
-          sidebarOpen ? 'md:pl-64' : 'md:pl-20'
+          sidebarOpen ? 'md:pl-[17.5rem]' : 'md:pl-[6.5rem]'
         }`}
       >
         {isReadOnlyAccount && (
@@ -303,7 +303,7 @@ export const AppLayout: React.FC = () => {
         )}
 
         {/* TOP HEADER */}
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-10 shadow-sm gap-2">
+        <header className="h-16 glass-strong md:mt-3 md:mr-3 md:rounded-2xl flex items-center justify-between px-3 sm:px-6 sticky top-0 md:top-3 z-10 gap-2">
           {/* Header Title / Search */}
           <div className="flex items-center space-x-2 sm:space-x-4 min-w-0">
             {/* Mobile hamburger -- opens the off-canvas sidebar drawer */}
@@ -321,6 +321,13 @@ export const AppLayout: React.FC = () => {
 
           {/* Header Actions & Profile */}
           <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
+            <button
+              onClick={() => setGuideOpen(true)}
+              data-tour="help"
+              className="glass-btn-ghost hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700"
+            >
+              <LifeBuoy className="h-4 w-4 text-indigo-600" /> Guide me
+            </button>
             {/* Notifications */}
             <div className="relative">
               <button
@@ -457,6 +464,7 @@ export const AppLayout: React.FC = () => {
         </main>
       </div>
       <QueryFailureOverlay />
+      <GuideDrawer open={guideOpen} onClose={() => setGuideOpen(false)} path={location.pathname} />
 
       {/* Existing notification toast — bottom-centre */}
       {justArrived && (
